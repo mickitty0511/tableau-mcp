@@ -154,7 +154,10 @@ function parseOperations(text: string): PatchOperation[] {
     const op = item.op,
       path = item.path,
       from = item.from;
-    if (!['add', 'remove', 'replace', 'move', 'copy', 'test'].includes(String(op)))
+    if (
+      typeof op !== 'string' ||
+      !['add', 'remove', 'replace', 'move', 'copy', 'test'].includes(op)
+    )
       fail(`Patch operation ${index + 1} has an unsupported op.`);
     if (typeof path !== 'string') fail(`Patch operation ${index + 1} requires a string path.`);
     if (from !== undefined && typeof from !== 'string')
@@ -162,9 +165,9 @@ function parseOperations(text: string): PatchOperation[] {
     parseJsonPointer(path);
     if (typeof from === 'string') parseJsonPointer(from);
     const hasValue = Object.hasOwn(item, 'value');
-    if (['add', 'replace', 'test'].includes(String(op)) && !hasValue)
+    if (['add', 'replace', 'test'].includes(op) && !hasValue)
       fail(`Patch operation ${index + 1} requires a value.`);
-    if (['move', 'copy'].includes(String(op)) && from === undefined)
+    if (['move', 'copy'].includes(op) && from === undefined)
       fail(`Patch operation ${index + 1} requires a from path.`);
     return {
       op: op as PatchOperation['op'],
