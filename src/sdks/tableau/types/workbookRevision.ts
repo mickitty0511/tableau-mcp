@@ -6,7 +6,9 @@ export const revisionNumberSchema = z.number().int().positive().max(Number.MAX_S
 
 /** Revision authors can be absent after the user has been deleted. */
 export const workbookRevisionSchema = z.object({
-  revisionNumber: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  revisionNumber: z
+    .union([z.number(), z.string().regex(/^\d+$/).transform(Number)])
+    .pipe(revisionNumberSchema),
   createdAt: z.string().optional(),
   isCurrent: looseBooleanFalsy.optional(),
   isDeleted: looseBooleanFalsy.optional(),
